@@ -7,7 +7,7 @@ import androidx.room.TypeConverters
 @Database(
     entities = [HabitEntity::class, CompletionEntity::class, ArchiveIntervalEntity::class],
     version = 1,
-    exportSchema = true
+    exportSchema = false
 )
 @TypeConverters(Converters::class)
 abstract class HabitsDatabase : RoomDatabase() {
