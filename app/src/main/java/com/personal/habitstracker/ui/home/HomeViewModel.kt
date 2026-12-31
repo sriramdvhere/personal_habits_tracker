@@ -1,7 +1,5 @@
 package com.personal.habitstracker.ui.home
 
-import android.content.Context
-import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.personal.habitstracker.data.HabitRepository
@@ -29,7 +27,7 @@ data class HabitCardUiState(
 class HomeViewModel(
     private val repository: HabitRepository,
     private val markDoneUseCase: MarkDoneUseCase,
-    private val context: Context
+    private val cancelNotification: (Int) -> Unit = {}
 ) : ViewModel() {
 
     private val _habits = MutableStateFlow<List<HabitCardUiState>>(emptyList())
@@ -70,7 +68,7 @@ class HomeViewModel(
             if (error != null) {
                 _snackbarMessage.emit(error)
             } else {
-                NotificationManagerCompat.from(context).cancel(habitId.toInt())
+                cancelNotification(habitId.toInt())
                 lastToggled = habitId to today
                 _snackbarMessage.emit("Habit updated. Undo?")
             }

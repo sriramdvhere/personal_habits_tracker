@@ -1,7 +1,5 @@
 package com.personal.habitstracker.ui.home
 
-import android.app.NotificationManager
-import android.content.Context
 import com.personal.habitstracker.data.HabitRepository
 import com.personal.habitstracker.domain.Completion
 import com.personal.habitstracker.domain.Frequency
@@ -33,13 +31,10 @@ class HomeViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private val repository: HabitRepository = mockk()
     private val markDoneUseCase: MarkDoneUseCase = mockk()
-    private val notificationManager: NotificationManager = mockk(relaxed = true)
-    private val context: Context = mockk()
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        every { context.getSystemService(any<String>()) } returns notificationManager
     }
 
     @After
@@ -65,7 +60,7 @@ class HomeViewModelTest {
     fun emptyRepositoryShowsEmptyList() = runTest(testDispatcher) {
         every { repository.getActiveHabits() } returns flowOf(emptyList())
 
-        val vm = HomeViewModel(repository, markDoneUseCase, context)
+        val vm = HomeViewModel(repository, markDoneUseCase)
         advanceUntilIdle()
 
         assertTrue(vm.habits.value.isEmpty())
@@ -80,7 +75,7 @@ class HomeViewModelTest {
         every { repository.getActiveHabits() } returns flowOf(listOf(h))
         coEvery { repository.getHabitWithHistory(1L) } returns Triple(h, listOf(completion), emptyList())
 
-        val vm = HomeViewModel(repository, markDoneUseCase, context)
+        val vm = HomeViewModel(repository, markDoneUseCase)
         advanceUntilIdle()
 
         val states = vm.habits.value
@@ -94,7 +89,7 @@ class HomeViewModelTest {
         every { repository.getActiveHabits() } returns flowOf(emptyList())
         coEvery { markDoneUseCase.toggle(any(), any()) } returns null
 
-        val vm = HomeViewModel(repository, markDoneUseCase, context)
+        val vm = HomeViewModel(repository, markDoneUseCase)
 
         val messages = mutableListOf<String>()
         val collectJob = launch { vm.snackbarMessage.collect { messages.add(it) } }
@@ -113,7 +108,7 @@ class HomeViewModelTest {
         every { repository.getActiveHabits() } returns flowOf(emptyList())
         coEvery { markDoneUseCase.toggle(any(), any()) } returns null
 
-        val vm = HomeViewModel(repository, markDoneUseCase, context)
+        val vm = HomeViewModel(repository, markDoneUseCase)
 
         vm.toggleDone(1L)
         advanceUntilIdle()
